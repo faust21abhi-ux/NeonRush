@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEON RUSH — Extended Run</title>
+<style>
+:root{--cyan:#a78bfa;--pink:#ff9f43;--lime:#45e0b5}*{box-sizing:border-box}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#20245b 0%,#0a0b20 48%,#05050d 100%);color:#fff;font-family:system-ui,Arial;display:grid;place-items:center;min-height:100vh;overflow-x:hidden}
+body:before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.16;background-image:linear-gradient(#8b9cff22 1px,transparent 1px),linear-gradient(90deg,#8b9cff22 1px,transparent 1px);background-size:48px 48px;mask-image:linear-gradient(to bottom,black,transparent 85%)}
+main{width:min(1260px,96vw);padding:22px 0}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 18px}
+h1{font-size:clamp(30px,5vw,56px);line-height:1;letter-spacing:7px;margin:0;background:linear-gradient(100deg,#fff 5%,var(--cyan) 45%,#b46bff 85%);background-clip:text;color:transparent;filter:drop-shadow(0 0 16px #00dfff88)}
+small{display:block;color:#aeb4d9;letter-spacing:3px;margin-top:9px;font-size:10px;font-weight:800}
+canvas{width:100%;aspect-ratio:16/9;background:#0b1028;border:1px solid #8b9bff66;border-radius:22px;box-shadow:0 24px 80px #0009,0 0 45px #596cff33, inset 0 0 30px #fff1;display:block}
+.playLayout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px;align-items:stretch}
+.gameColumn{min-width:0}
+#publicChat{min-height:100%;max-height:100%;display:flex;flex-direction:column;padding:14px;border:1px solid #8b9bff66;border-radius:20px;background:linear-gradient(160deg,#171936ee,#0b1028ee);box-shadow:0 18px 50px #0007}
+.chatHeading{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;color:#d9d5ff;font-weight:900;letter-spacing:1.5px;font-size:13px}
+.chatStatus{font-size:9px;color:#45e0b5;letter-spacing:1px}
+#chatMessages{height:340px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:8px 3px;margin-bottom:10px}
+.chatMessage{padding:9px 10px;border-radius:11px;background:#ffffff0d;border:1px solid #ffffff12;color:#e9edff;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+.chatMessage .chatSender{display:block;color:#a78bfa;font-weight:900;font-size:10px;letter-spacing:1px;margin-bottom:3px}
+#chatForm{display:flex;gap:7px;margin-top:auto}
+#chatInput{min-width:0;flex:1;background:#080d22;color:#fff;border:1px solid #8b9bff66;border-radius:10px;padding:11px;font:inherit;font-size:12px}
+#chatForm button{padding:10px 12px;font-size:10px}
+.chatFoot{font-size:9px;color:#9299c3;line-height:1.4;margin-top:9px}
+@media(max-width:850px){.playLayout{grid-template-columns:1fr}#publicChat{min-height:280px}#chatMessages{height:190px}}
+.panel{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px;color:#e9edff}
+.panel>*{padding:10px 16px;border:1px solid #8c9cff35;border-radius:12px;background:linear-gradient(135deg,#ffffff12,#ffffff05);box-shadow:0 8px 25px #0003;font-size:12px;letter-spacing:1px}
+#level{color:var(--cyan);font-weight:900}
+button{background:linear-gradient(115deg,#13cde5,#7954ff 55%,#dc4fe7);color:white;border:1px solid #ffffff55;border-radius:14px;padding:13px 20px;font-weight:900;letter-spacing:1px;cursor:pointer;box-shadow:0 8px 24px #6c4dff55;transition:.2s}
+button:hover{transform:translateY(-2px);filter:brightness(1.2);box-shadow:0 12px 32px #6c4dff88}
+#help{color:#aeb8e0;font-size:12px;letter-spacing:1.3px;margin:13px 3px 0;text-align:center}
+
+#adminPanel{display:none;margin:12px 0;padding:16px;border:1px solid #a78bfa88;border-radius:16px;background:linear-gradient(135deg,#17152e,#24203e);box-shadow:0 12px 35px #0008}
+#adminPanel.open{display:block}#adminPanel h2{margin:0 0 12px;color:#d8caff;letter-spacing:2px;font-size:16px}
+.adminGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.adminField{display:flex;flex-direction:column;gap:6px;color:#cbd0ef;font-size:11px;letter-spacing:1px;font-weight:800}
+.adminField input,.adminField select{width:100%;accent-color:#a78bfa}
+.adminField input[type=color]{height:38px;border:0;background:transparent}
+.adminActions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.adminActions button{padding:9px 13px;font-size:11px}
+.adminNote{color:#9da5cc;font-size:11px;margin-top:10px}
+</style></head>
+<body><main>
+<header><div><h1>NEON RUSH</h1><small>EXTENDED CIRCUIT · 3 LONG STAGES</small></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button id="music">♫ MUSIC: ON</button><button id="restart">RESTART RUN</button></div></header>
+
+<section id="adminPanel">
+<h2>✦ CREATOR CONTROL ROOM</h2>
+<div class="adminGrid">
+<label class="adminField">GAME SPEED <input id="adminSpeed" type="range" min="0.5" max="2.5" step="0.1" value="1"><span id="speedReadout">1.0×</span></label>
+<label class="adminField">MUSIC VOLUME <input id="adminVolume" type="range" min="0" max="1" step="0.05" value="0.65"></label>
+<label class="adminField">STAGE <select id="adminStage"><option value="0">Pulse District</option><option value="1">Afterglow City</option><option value="2">Overdrive Core</option></select></label>
+<label class="adminField">JUMP TO PROGRESS <input id="adminProgress" type="range" min="0" max="100" value="0"><span id="progressReadout">0%</span></label>
+<label class="adminField">STAGE 1 COLOR <input id="color0" type="color" value="#a78bfa"></label>
+<label class="adminField">STAGE 2 COLOR <input id="color1" type="color" value="#ff9f43"></label>
+<label class="adminField">STAGE 3 COLOR <input id="color2" type="color" value="#45e0b5"></label>
+</div>
+<div class="adminActions"><button id="invincibleBtn">INVINCIBILITY: OFF</button><button id="pauseBtn">PAUSE GAME</button><button id="applyProgress">GO TO PROGRESS</button><button id="resetAdmin">RESET CREATOR SETTINGS</button></div>
+<div class="adminNote">Creator tools unlock when the exact phrase I AM FAUSTIN is sent in the chat.</div>
+</section>
+<div class="playLayout">
+<div class="gameColumn">
+<canvas id="game" width="1200" height="675"></canvas>
+<div class="panel"><b id="level">PULSE DISTRICT</b><span id="progress">0%</span><span id="attempt">ATTEMPT 1</span><span id="best">BEST 0%</span></div>
+<div id="help">SPACE / ↑ / W / CLICK = JUMP + DOUBLE JUMP · HOLD IN FLIGHT SECTIONS TO RISE · R = RESTART</div>
+</div>
+<aside id="publicChat" aria-label="Public chat">
+ <div class="chatHeading"><span>✦ PLAYER CHAT</span><span class="chatStatus">● CHAT</span></div>
+ <div id="chatMessages" aria-live="polite">
+  <div class="chatMessage"><span class="chatSender">NEON RUSH</span>Welcome! Say hello to other players.</div>
+ </div>
+ <div id="chatForm" role="group" aria-label="Send chat message">
+  <input id="chatInput" type="text" maxlength="180" autocomplete="off" placeholder="Type a message..." aria-label="Chat message">
+  <button type="button" id="chatSend">SEND</button>
+ </div>
+ <div class="chatFoot">Chat messages are currently local to this browser. Cross-device live chat needs an online chat server.</div>
+</aside>
+</div>
+</main>
+<script>
+const c=document.querySelector('canvas'),g=c.getContext('2d'),W=1200,H=675;
+const stages=[
+{name:'PULSE DISTRICT',color:'#a78bfa',speed:10.3,length:26000,seed:11},
+{name:'AFTERGLOW CITY',color:'#ff9f43',speed:11.4,length:29000,seed:27},
+{name:'OVERDRIVE CORE',color:'#45e0b5',speed:12.5,length:33000,seed:49}
+];
+let stage=0,attempt=1,best=0,world=0,dead=false,won=false,flash=0,held=false;
+let adminOpen=false,gamePaused=false,invincible=false,speedMultiplier=1,musicVolume=.65;
+const player={x:210,y:480,s:42,vy:0,jumps:2,ground:true,rot:0};
+let objects=[],particles=[],last=0;
+function rand(n){let x=Math.sin(n*127.1+stage*71.7)*43758.5453;return x-Math.floor(x)}
+// Original, synthesized neon-rush soundtrack. Audio starts after the first player gesture.
+let audioCtx=null,musicOn=true,musicTimer=null,step=0,nextBeat=0;
+const tempo=132,beat=60/tempo;
+function audioStart(){
+ if(!musicOn)return;
+ if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)();nextBeat=audioCtx.currentTime+.08;musicTimer=setInterval(scheduleMusic,25)}
+ if(audioCtx.state==='suspended')audioCtx.resume();
+}
+function tone(freq,time,duration,type='sawtooth',volume=.05,slide=0){
+ if(!audioCtx)return;const o=audioCtx.createOscillator(),v=audioCtx.createGain(),f=audioCtx.createBiquadFilter();
+ o.type=type;o.frequency.setValueAtTime(freq,time);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,freq+slide),time+duration);
+ f.type='lowpass';f.frequency.setValueAtTime(type==='sawtooth'?1700:5000,time);
+ v.gain.setValueAtTime(.0001,time);v.gain.exponentialRampToValueAtTime(volume*musicVolume,time+.012);v.gain.exponentialRampToValueAtTime(.0001,time+duration);
+ o.connect(f);f.connect(v);v.connect(audioCtx.destination);o.start(time);o.stop(time+duration+.03);
+}
+function kick(t){tone(145,t,.19,'sine',.22,-105);tone(48,t,.12,'sine',.12,-12)}
+function hat(t,open=false){if(!audioCtx)return;const n=audioCtx.createBufferSource(),b=audioCtx.createBuffer(1,audioCtx.sampleRate*.09,audioCtx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;n.buffer=b;const f=audioCtx.createBiquadFilter(),v=audioCtx.createGain();f.type='highpass';f.frequency.value=7500;v.gain.setValueAtTime((open?.045:.025)*musicVolume,t);v.gain.exponentialRampToValueAtTime(.0001,t+(open?.085:.035));n.connect(f);f.connect(v);v.connect(audioCtx.destination);n.start(t);n.stop(t+.1)}
+function scheduleMusic(){
+ if(!audioCtx||!musicOn||audioCtx.state!=='running')return;
+ while(nextBeat<audioCtx.currentTime+.12){
+  const b=step%16,t=nextBeat,bar=Math.floor(step/16),root=[55,65.41,73.42][stage];
+  if(b%4===0)kick(t);if(b===4||b===12)tone(185,t,.11,'triangle',.09,-55);
+  hat(t,b%4===2);
+  const scale=[1,1.25,1.5,1.875,2,1.5,1.25,1.875],note=scale[(b+(bar%2)*3)%8];
+  if(b%2===0)tone(root*note,t,.19,'sawtooth',.045,0);
+  if(b===0||b===8){tone(root*2,t,.32,'triangle',.045);tone(root*3,t,.24,'sine',.025)}
+  if(b===3||b===7||b===11||b===15)tone(root*4*scale[(b+bar)%8],t,.09,'square',.018);
+  nextBeat+=beat/4;step++;
+ }
+}
+function musicToggle(){
+ musicOn=!musicOn;document.querySelector('#music').textContent=musicOn?'♫ MUSIC: ON':'♫ MUSIC: OFF';
+ if(!musicOn&&audioCtx){clearInterval(musicTimer);musicTimer=null}
+ else if(musicOn){if(audioCtx){nextBeat=audioCtx.currentTime+.05;musicTimer=setInterval(scheduleMusic,25)}audioStart()}
+}
+document.querySelector('#music').onclick=musicToggle;
+
+function build(){objects=[];let s=stages[stage],x=680,k=0;while(x<s.length+1600){let r=rand(k++),gap=155+rand(k+9)*145;
+ if(r<.24){let n=1+(rand(k+2)>.62?1:0);for(let j=0;j<n;j++)objects.push({type:'spike',x:x+j*48,w:42,h:45})}
+ else if(r<.39)objects.push({type:'saw',x,w:48,h:48})
+ else if(r<.55)objects.push({type:'block',x,y:480-(rand(k+4)*90),w:58,h:110})
+ else if(r<.68)objects.push({type:'platform',x,y:420-rand(k+3)*100,w:150,h:20})
+ else if(r<.79)objects.push({type:'orb',x,y:380-rand(k+5)*100,w:34,h:34})
+ else if(r<.9)objects.push({type:'laser',x,y:390,w:20,h:180})
+ else if(r<.96)objects.push({type:'flyhazard',x,y:230+rand(k+8)*170,w:58,h:42})
+ else objects.push({type:'spike',x,w:42,h:45});
+ x+=gap;
+ // occasional platform chain, rewarding precise double-jumps
+ if(k%6===0){objects.push({type:'platform',x:x+20,y:420,w:155,h:18},{type:'platform',x:x+195,y:355,w:145,h:18},{type:'saw',x:x+390,w:48,h:48});}
+ if(k%8===0){objects.push({type:'flyhazard',x:x+90,y:235,w:62,h:44},{type:'flyhazard',x:x+275,y:315,w:62,h:44});}
+ }}
+function reset(){world=0;dead=false;won=false;flash=0;held=false;player.y=480;player.vy=0;player.jumps=2;player.ground=true;player.rot=0;build();document.querySelector('#attempt').textContent='ATTEMPT '+attempt}
+function jump(){if(dead||won){if(dead||won){attempt++;reset()}return}if(player.jumps>0){player.vy=-15.8;player.jumps--;player.ground=false}}
+function rect(x,y,w,h,color){g.fillStyle=color;g.fillRect(x,y,w,h)}
+function draw(){let s=stages[stage];g.clearRect(0,0,W,H);
+let grad=g.createLinearGradient(0,0,W,H);grad.addColorStop(0,'#0b1230');grad.addColorStop(1,'#17102e');g.fillStyle=grad;g.fillRect(0,0,W,H);
+// glowing skyline, distant planets and layered parallax scenery
+let halo=g.createRadialGradient(870,185,10,870,185,300);halo.addColorStop(0,s.color+'55');halo.addColorStop(1,'transparent');g.fillStyle=halo;g.fillRect(520,-100,650,520);
+g.save();g.globalAlpha=.24;g.fillStyle=s.color;g.beginPath();g.arc(870,185,92,0,Math.PI*2);g.fill();g.restore();
+for(let i=0;i<22;i++){let bx=((i*91-world*.12)%(W+130)+W+130)%(W+130)-60,bh=65+(i*47%150);g.fillStyle=i%2?'#39305f':'#292448';g.fillRect(bx,535-bh,55,bh);g.fillStyle=s.color+'55';for(let wy=0;wy<bh-12;wy+=17)for(let wx=8;wx<48;wx+=15)g.fillRect(bx+wx,535-bh+wy,5,7)}
+g.strokeStyle=s.color+'22';g.lineWidth=2;for(let j=0;j<7;j++){g.beginPath();g.moveTo(0,420+j*18);g.lineTo(W,420+j*18);g.stroke()}
+for(let i=0;i<75;i++){let x=(i*173-world*.18)%W;if(x<0)x+=W;let y=(i*97)%430;g.fillStyle='#ffffff66';g.fillRect(x,y,2,2)}
+for(let y=535;y<675;y+=35)rect(0,y,W,1,'#9b78c833');
+rect(0,535,W,5,s.color);rect(0,540,W,135,'#11162f');rect(0,541,W,3,s.color+'55');
+for(let i=0;i<18;i++){let x=(i*100-world*.55)%W;if(x<0)x+=W;rect(x,560,2,115,s.color+'22')}
+for(const o of objects){let x=o.x-world;if(x<-120||x>W+150)continue;
+ if(o.type==='spike'){g.fillStyle=s.color;g.beginPath();g.moveTo(x,535);g.lineTo(x+o.w/2,535-o.h);g.lineTo(x+o.w,535);g.closePath();g.fill()}
+ if(o.type==='saw'){g.save();g.translate(x+24,511);g.rotate(world*.025);g.fillStyle='#ff527d';g.beginPath();for(let i=0;i<24;i++){let a=i*Math.PI/12,r=i%2?17:25;g.lineTo(Math.cos(a)*r,Math.sin(a)*r)}g.closePath();g.fill();g.restore()}
+ if(o.type==='block'){g.shadowBlur=22;g.shadowColor=s.color;rect(x,o.y,o.w,o.h,s.color);g.shadowBlur=0;rect(x+7,o.y+7,o.w-14,o.h-14,'#11162f');rect(x+12,o.y+12,o.w-24,4,'#ffffffaa')}
+ if(o.type==='platform'){g.shadowBlur=18;g.shadowColor=s.color;rect(x,o.y,o.w,o.h,s.color);g.shadowBlur=0;rect(x,o.y+o.h,o.w,5,'#ffffff99');rect(x+8,o.y+5,o.w-16,2,'#ffffff99')}
+ if(o.type==='flyhazard'){g.save();g.translate(x+29,o.y+21+Math.sin(world*.035+o.x)*18);g.shadowBlur=18;g.shadowColor='#ff6688';g.fillStyle='#ff6688';g.beginPath();g.moveTo(-30,0);g.lineTo(-10,-13);g.lineTo(18,-10);g.lineTo(30,0);g.lineTo(18,10);g.lineTo(-10,13);g.closePath();g.fill();g.fillStyle='#fff';g.fillRect(-8,-3,16,6);g.restore()}
+ if(o.type==='orb'){g.strokeStyle='#ffdf55';g.lineWidth=6;g.beginPath();g.arc(x+17,o.y+17,13,0,7);g.stroke();g.fillStyle='#fff5a4';g.fillRect(x+13,o.y+13,8,8)}
+ if(o.type==='laser'){rect(x,o.y,o.w,o.h,'#ff4b72');rect(x-12,o.y+o.h-5,o.w+24,8,'#ff9ab1')}
+}
+ // flight-mode energy trail
+ if(player.ship){g.strokeStyle='#8df7ff';g.lineWidth=5;g.beginPath();g.moveTo(player.x-8,player.y+21);g.lineTo(player.x-70,player.y+21);g.stroke();g.fillStyle='#8df7ff';g.font='900 14px system-ui';g.fillText('FLIGHT MODE',player.x+48,player.y-12)}
+ // cola cube
+ g.save();g.translate(player.x+21,player.y+21);g.rotate(player.rot);g.shadowBlur=26;g.shadowColor='#ff263e';g.fillStyle='#e51b35';g.fillRect(-22,-22,44,44);g.shadowBlur=0;g.strokeStyle='#fff';g.lineWidth=2;g.strokeRect(-20,-20,40,40);g.fillStyle='#fff';g.beginPath();g.moveTo(-19,-8);g.quadraticCurveTo(0,-19,19,-8);g.lineTo(19,1);g.quadraticCurveTo(0,-8,-19,5);g.closePath();g.fill();g.fillStyle='#bd102b';g.font='900 10px Arial';g.textAlign='center';g.fillText('COLA',0,0);g.fillStyle='#fff';g.fillRect(-13,10,26,3);g.restore();
+ let p=Math.min(100,Math.floor(world/s.length*100));rect(0,0,W,8,'#ffffff20');rect(0,0,W*p/100,8,s.color);
+ if(dead||won){g.fillStyle='#050713cc';g.fillRect(0,0,W,H);g.textAlign='center';g.fillStyle=won?'#b7ff4a':'#ff6688';g.font='900 64px system-ui';g.fillText(won?'STAGE CLEAR!':'CRASHED!',W/2,290);g.fillStyle='white';g.font='22px system-ui';g.fillText(won?(stage===2?'YOU BEAT THE CIRCUIT':'PRESS SPACE FOR NEXT STAGE'):'PRESS SPACE TO RETRY',W/2,340)}
+ document.querySelector('#progress').textContent=p+'%';document.querySelector('#best').textContent='BEST '+Math.max(best,p)+'%';document.querySelector('#level').textContent=s.name;
+}
+function hit(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
+function update(dt){if(dead||won||gamePaused)return;let s=stages[stage],speed=(s.speed+Math.min(5.5,world/s.length*5.5))*speedMultiplier;world+=speed*dt;
+ let ship=(Math.floor(world/3900)%2===1 && world%3900<1850);
+ player.ship=ship;let oldY=player.y;
+ if(ship){player.vy+=(held?-.72:.72)*dt;player.vy=Math.max(-10,Math.min(10,player.vy))}
+ else player.vy+=.82*dt;
+ player.y+=player.vy*dt;player.ground=false;
+ if(player.y+42>=535&&!ship){player.y=493;player.vy=0;player.ground=true;player.jumps=2}
+ if(player.y<35){if(ship&&!invincible){dead=true;best=Math.max(best,Math.floor(world/s.length*100));}else{player.y=35;player.vy=0}}
+ if(ship && player.y+42>=535&&!invincible){dead=true;best=Math.max(best,Math.floor(world/s.length*100));}
+ for(const o of objects){let x=o.x-world;if(x<-100||x>W+120)continue;
+ // Platforms and solid blocks are safe to stand on: only their sides/undersides are solid.
+ if((o.type==='platform'||o.type==='block')&&!ship&&player.vy>=0&&player.x+38>x&&player.x+4<x+o.w&&oldY+42<=o.y+8&&player.y+42>=o.y){
+   player.y=o.y-42;player.vy=0;player.ground=true;player.jumps=2;
+ }
+ if(o.type==='orb'&&hit({x:player.x,y:player.y,w:42,h:42},{x:x-4,y:o.y-4,w:42,h:42})){player.vy=-19;player.jumps=1}
+ const px=player.x+5,py=player.y+5,pw=32,ph=32;
+ let deadly=null;
+ if(o.type==='spike') deadly={x:x+10,y:505,w:22,h:30};
+ if(o.type==='saw') deadly={x:x+8,y:489,w:32,h:32};
+ if(o.type==='laser') deadly={x:x+4,y:o.y,w:o.w-8,h:o.h};
+ if(o.type==='flyhazard') deadly={x:x+8,y:o.y+Math.sin(world*.035+o.x)*18+7,w:o.w-16,h:o.h-14};
+ if(deadly&&hit({x:px,y:py,w:pw,h:ph},deadly)&&!invincible){dead=true;best=Math.max(best,Math.floor(world/s.length*100))}
+ // A block is not an instant-death obstacle. Its sides and underside stop movement;
+ // the top is handled by the landing test above.
+ if(o.type==='block'&&hit({x:px,y:py,w:pw,h:ph},{x,y:o.y,w:o.w,h:o.h})){
+   if(ship&&!invincible){dead=true;best=Math.max(best,Math.floor(world/s.length*100))}
+   else if(oldY+42<=o.y+8&&player.vy>=0){player.y=o.y-42;player.vy=0;player.ground=true;player.jumps=2}
+   else if(px+pw>x+8&&px<x+o.w-8&&!invincible){dead=true;best=Math.max(best,Math.floor(world/s.length*100))}
+ }
+ if(ship&&o.type==='platform'&&hit({x:px,y:py,w:pw,h:ph},{x,y:o.y,w:o.w,h:o.h})&&!invincible){dead=true;best=Math.max(best,Math.floor(world/s.length*100))}
+ }
+ player.rot+=.12*dt;if(world>=s.length){won=true;best=100}
+}
+function loop(t){let dt=Math.min(2,(t-last)/16.67||1);last=t;update(dt);draw();requestAnimationFrame(loop)}
+function restart(){attempt=1;stage=0;reset()}
+document.addEventListener('keydown',e=>{if(e.target?.closest?.('#publicChat'))return;if(['Space','ArrowUp','KeyW'].includes(e.code)){audioStart();e.preventDefault();held=true;if(won&&stage<2){stage++;attempt=1;reset()}else if(!player.ship)jump()}if(e.code==='KeyR')restart()});
+document.addEventListener('keyup',e=>{if(['Space','ArrowUp','KeyW'].includes(e.code))held=false});
+c.addEventListener('pointerdown',()=>{audioStart();held=true;if(won&&stage<2){stage++;attempt=1;reset()}else if(!player.ship)jump()});
+window.addEventListener('pointerup',()=>held=false);
+
+const adminPanel=document.querySelector('#adminPanel');
+function syncAdmin(){
+ document.querySelector('#adminSpeed').value=speedMultiplier;document.querySelector('#speedReadout').textContent=speedMultiplier.toFixed(1)+'×';
+ document.querySelector('#adminVolume').value=musicVolume;document.querySelector('#adminStage').value=stage;
+ document.querySelector('#adminProgress').value=Math.min(100,Math.floor(world/stages[stage].length*100));
+ document.querySelector('#progressReadout').textContent=document.querySelector('#adminProgress').value+'%';
+ document.querySelector('#invincibleBtn').textContent='INVINCIBILITY: '+(invincible?'ON':'OFF');
+ document.querySelector('#pauseBtn').textContent=gamePaused?'RESUME GAME':'PAUSE GAME';
+ stages.forEach((v,i)=>document.querySelector('#color'+i).value=v.color);
+}
+document.querySelector('#adminSpeed').oninput=e=>{speedMultiplier=+e.target.value;document.querySelector('#speedReadout').textContent=speedMultiplier.toFixed(1)+'×'};
+document.querySelector('#adminVolume').oninput=e=>musicVolume=+e.target.value;
+document.querySelector('#adminStage').onchange=e=>{stage=+e.target.value;attempt=1;reset();syncAdmin()};
+document.querySelector('#adminProgress').oninput=e=>document.querySelector('#progressReadout').textContent=e.target.value+'%';
+document.querySelector('#applyProgress').onclick=()=>{world=stages[stage].length*(+document.querySelector('#adminProgress').value/100);dead=false;won=false;player.y=480;player.vy=0;player.jumps=2;build();syncAdmin()};
+document.querySelector('#invincibleBtn').onclick=()=>{invincible=!invincible;syncAdmin()};
+document.querySelector('#pauseBtn').onclick=()=>{gamePaused=!gamePaused;syncAdmin()};
+document.querySelector('#resetAdmin').onclick=()=>{speedMultiplier=1;musicVolume=.65;invincible=false;gamePaused=false;stages[0].color='#a78bfa';stages[1].color='#ff9f43';stages[2].color='#45e0b5';syncAdmin()};
+[0,1,2].forEach(i=>document.querySelector('#color'+i).oninput=e=>{stages[i].color=e.target.value});
+const chatInput=document.querySelector('#chatInput');
+const chatMessages=document.querySelector('#chatMessages');
+const chatSend=document.querySelector('#chatSend');
+function addChatMessage(sender,message){
+ const item=document.createElement('div');item.className='chatMessage';
+ const who=document.createElement('span');who.className='chatSender';who.textContent=sender;
+ const body=document.createElement('span');body.textContent=message;
+ item.append(who,body);chatMessages.append(item);chatMessages.scrollTop=chatMessages.scrollHeight;
+}
+function sendChatMessage(){
+ const message=chatInput.value.trim();
+ if(!message){chatInput.focus();return;}
+ addChatMessage('PLAYER',message);
+ const command=message.toUpperCase().replace(/\\s+/g,' ').trim();
+ if(command==='I AM FAUSTIN'){
+  adminOpen=true;adminPanel.classList.add('open');syncAdmin();
+  addChatMessage('NEON RUSH','Creator controls unlocked in this game tab.');
+ }else if(command==='OFF ADMIN CONTROLS'){
+  adminOpen=false;adminPanel.classList.remove('open');
+  addChatMessage('NEON RUSH','Creator controls closed.');
+ }
+ chatInput.value='';
+ chatInput.focus();
+}
+chatSend.addEventListener('click',sendChatMessage);
+chatInput.addEventListener('keydown',e=>{
+ if(e.key==='Enter'){e.preventDefault();sendChatMessage();}
+ e.stopPropagation();
+});
+chatInput.addEventListener('keyup',e=>e.stopPropagation());
+chatInput.addEventListener('keypress',e=>e.stopPropagation());
+document.querySelector('#restart').onclick=restart;reset();requestAnimationFrame(loop);
+
+</script></body></html>
